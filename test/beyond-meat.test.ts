@@ -6,7 +6,7 @@ import {
   isElisionProjection,
   numberedDiff,
   type EditPlan,
-} from "../.amp/plugins/beyond-meat.ts";
+} from "../beyond-meat.ts";
 
 const editableDiff = [
   "diff --git a/a.go b/a.go",

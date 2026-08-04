@@ -40,5 +40,7 @@ EOF
 fi
 
 echo "Using Bun $($bun_bin --version)"
+echo "Installing the Beyond Meat plugin..."
+"${repo_root}/install.sh"
 echo "No project dependencies or backing services need installation."
 echo "Orb setup complete."

@@ -1,5 +1,8 @@
 import type { PluginAPI } from "@ampcode/plugin";
 
+export const description =
+  "Creates compact, source-grounded reading diffs for commits, revision ranges, staged changes, and worktree changes.";
+
 const MODEL = "openai/gpt-5.6-sol" as const;
 const MAX_DIFF_BYTES = 300 * 1024;
 const MAX_REPLACEMENT_BYTES = 4 * 1024;
