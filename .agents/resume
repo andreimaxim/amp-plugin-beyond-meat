@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo_root"
+
+for tool in git bun; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "error: $tool is unavailable; rerun .agents/setup" >&2
+    exit 1
+  fi
+done
+
+git rev-parse --is-inside-work-tree >/dev/null
+echo "Orb prerequisites are ready; no services need resuming."
