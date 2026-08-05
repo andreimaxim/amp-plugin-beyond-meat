@@ -6,7 +6,8 @@ import {
   isElisionProjection,
   numberedDiff,
   type EditPlan,
-} from "../beyond-meat.ts";
+} from "../abridged-diff.ts";
+import abridgedDiffPlugin from "../abridged-diff.ts";
 
 const editableDiff = [
   "diff --git a/a.go b/a.go",
@@ -279,4 +280,49 @@ test("malformed and combined diffs are rejected before inference", () => {
     () => compileReadingDiff("diff --cc a\n@@@ -1 -1 +1 @@@\n", plan()),
     /combined diff/,
   );
+});
+
+test("the plugin runs a thread-bound compiler preview and submit session", async () => {
+  interface RegisteredTool {
+    name: string;
+    execute: (input: Record<string, unknown>, ctx: { thread: { id: `T-${string}` } }) => Promise<unknown>;
+  }
+
+  const tools = new Map<string, RegisteredTool>();
+
+  const amp = {
+    system: { workspaceRoot: {} },
+    helpers: { filePathFromURI: () => process.cwd() },
+    registerTool(tool: RegisteredTool) {
+      tools.set(tool.name, tool);
+      return { unsubscribe() {} };
+    },
+  };
+
+  abridgedDiffPlugin(amp as never);
+  const abridgeTool = tools.get("abridge_diff");
+  const planTool = tools.get("abridge_diff_plan");
+  assert.ok(abridgeTool);
+  assert.ok(planTool);
+  const started = await abridgeTool.execute(
+    { source: "head", format: "json" },
+    { thread: { id: "T-parent" } },
+  );
+  const runID = /Run ID: ([^\n]+)/.exec(String(started))?.[1];
+  assert.ok(runID);
+  assert.match(String(started), /Call abridge_diff_plan/);
+  assert.match(String(started), /1\|commit/);
+
+  const submission = { run_id: runID, action: "submit", ...plan() };
+  const wrongThread = await planTool.execute(submission, { thread: { id: "T-other" } });
+  assert.match(String(wrongThread), /different thread/);
+  const first = await planTool.execute(submission, { thread: { id: "T-parent" } });
+  assert.match(String(first), /saved as the fallback/);
+  const second = await planTool.execute(submission, { thread: { id: "T-parent" } });
+  const result = JSON.parse(String(second)) as { summary: string; stats: { rawFiles: number } };
+
+  assert.equal(result.summary, "Changes error construction and copies identifiers.");
+  assert.ok(result.stats.rawFiles > 0);
+  const afterSubmit = await planTool.execute(submission, { thread: { id: "T-parent" } });
+  assert.match(String(afterSubmit), /No active abridging session/);
 });

@@ -12,6 +12,6 @@ for tool in git bun; do
 done
 
 git rev-parse --is-inside-work-tree >/dev/null
-echo "Refreshing the installed Beyond Meat plugin..."
+echo "Refreshing the installed Abridged Diff plugin..."
 "${repo_root}/install.sh"
 echo "Orb prerequisites are ready; no services need resuming."

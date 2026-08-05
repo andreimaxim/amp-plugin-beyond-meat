@@ -1,11 +1,11 @@
 ---
 name: abridging-diffs
-description: "Explains and navigates code changes with the Beyond Meat abridge_diff tool. Use when asked to understand a change or when reviewing a large, heterogeneous diff that benefits from a compact reading index."
+description: "Explains and navigates code changes with the Abridged Diff compiler workflow. Use when asked to understand a change or when reviewing a large, heterogeneous diff that benefits from a compact reading index."
 ---
 
 # Abridging Diffs
 
-Use `abridge_diff` to orient readers in large changes without confusing a compressed view with complete review evidence.
+Use the `abridge_diff` and `abridge_diff_plan` workflow to orient readers in large changes without confusing a compressed view with complete review evidence.
 
 ## Choose the diff source
 
@@ -18,7 +18,7 @@ Match the tool input to the change being discussed:
 | Staged changes | `source: "staged"` |
 | Unstaged tracked changes | `source: "worktree"` |
 
-Use `paths` to focus on repository-relative files or directories. Prefer text output for reading and JSON only when structured `stats` are useful.
+Use `paths` to focus on repository-relative files or directories. Prefer text output for reading and JSON only when structured `stats` are useful. `abridge_diff` starts a session and returns the numbered immutable diff; inspect it, then call `abridge_diff_plan` with the returned run ID and a complete plan. Use `action: "preview"` only when compiler feedback is useful and `action: "submit"` for the final plan.
 
 ## Decide whether abridging helps
 
@@ -37,7 +37,7 @@ For change explanation rather than review, an abridged reading diff can be the p
 When the task is code review:
 
 1. Read the raw diff directly when it fits.
-2. If the change qualifies for abridging, call `abridge_diff` once and use its retained files and hunks to prioritize raw reads.
+2. If the change qualifies for abridging, call `abridge_diff` once, submit a plan through `abridge_diff_plan`, and use the retained files and hunks to prioritize raw reads.
 3. Cross-check the original changed-file list against the abridged file sections. A file can disappear when all of its changed lines are omitted; aggregate counts such as `3/5 files` do not identify it.
 4. Treat removed and folded regions, and files absent from the reading diff, as unreviewed until their raw diff or source has been read.
 5. Ground every finding in raw diff or source. Before saying there are no issues, obtain raw coverage for every in-scope region or explicitly state the index-only coverage that remains.
@@ -48,9 +48,9 @@ The output is source-grounded because displayed code comes from the original dif
 
 For authentication or security, concurrency, persistence or migrations, money movement, or public API compatibility, ask Oracle to review the raw diff and relevant source regardless of diff size. An abridged result may accompany the request as orientation, but must never be Oracle's only evidence.
 
-## Bound latency
+## Expect bounded latency
 
-Budget about three minutes for the single `abridge_diff` invocation. If the environment cannot enforce that budget and latency would block the task, skip abridging. If a call is cancelled, times out, or fails, do not retry it during the same review; narrow deterministically or continue with raw diff and targeted source reads.
+The tools perform only Git reads and deterministic compilation; they do not start nested model calls. Keep gaps between preview and submission under the session's four-minute inactivity limit. If the session expires without a valid fallback or fails, do not restart it during the same review; narrow deterministically or continue with raw diff and targeted source reads.
 
 ## Avoid these failure modes
 
@@ -58,5 +58,5 @@ Budget about three minutes for the single `abridge_diff` invocation. If the envi
 - Do not abridge small diffs.
 - Do not feed Oracle only an abridged diff.
 - Do not use abridging as a context-limit workaround when pathspec narrowing gives the same reduction deterministically.
-- Do not call `abridge_diff` repeatedly in one review; one invocation can already perform multiple inference attempts internally.
+- Do not call `abridge_diff` repeatedly in one review; start one session and use `abridge_diff_plan` for its preview and submission steps.
 - Do not report full review coverage when files or regions received only index-level coverage.

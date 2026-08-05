@@ -4,7 +4,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
-echo "Setting up amp-plugin-beyond-meat in $repo_root"
+echo "Setting up amp-plugin-abridged-diff in $repo_root"
 
 if ! command -v git >/dev/null 2>&1; then
   echo "error: Git is required but is not available" >&2
@@ -28,11 +28,11 @@ if [[ -z "$bun_bin" ]]; then
 fi
 
 if [[ "$bun_bin" == "$HOME/.bun/bin/bun" ]]; then
-  profile_marker="# amp-plugin-beyond-meat Bun"
+  profile_marker="# amp-plugin-abridged-diff Bun"
   if ! grep -Fqx "$profile_marker" "$HOME/.bash_profile" 2>/dev/null; then
     cat >> "$HOME/.bash_profile" <<'EOF'
 
-# amp-plugin-beyond-meat Bun
+# amp-plugin-abridged-diff Bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 EOF
@@ -40,7 +40,7 @@ EOF
 fi
 
 echo "Using Bun $($bun_bin --version)"
-echo "Installing the Beyond Meat plugin..."
+echo "Installing the Abridged Diff plugin..."
 "${repo_root}/install.sh"
 echo "No project dependencies or backing services need installation."
 echo "Orb setup complete."
