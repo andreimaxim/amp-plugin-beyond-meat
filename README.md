@@ -25,7 +25,12 @@ Run:
 ./install.sh
 ```
 
-The installer copies `beyond-meat.ts` to `~/.config/amp/plugins/beyond-meat.ts`. Reload plugins in Amp after installation.
+The installer copies:
+
+- `beyond-meat.ts` to `~/.config/amp/plugins/beyond-meat.ts`;
+- the `abridging-diffs` Agent Skill to `~/.config/agents/skills/abridging-diffs/`.
+
+Reload plugins and skills in Amp after installation. The skill teaches Amp to use the reading diff selectively: raw diffs remain the default for review, while `abridge_diff` serves as a navigation index for large, heterogeneous changes.
 
 ## Tests
 
