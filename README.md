@@ -19,6 +19,24 @@ The start tool supports:
 
 Diffs are limited to 300 KiB. The output is intended for reading and review, not for use with `git apply`.
 
+## Other agents
+
+This plugin pairs a deliberately small tool surface with a focused skill. Keeping both harness-specific makes the review workflow easy for each user to customize without adding a separate service or broad integration.
+
+Pass this prompt to an agent harness such as Claude Code or Codex:
+
+```text
+Build a native plugin for your agent harness equivalent to this Amp Abridged Diff plugin:
+
+https://github.com/andreimaxim/amp-plugin-abridged-diff
+
+Read its source code, README, tests, and `abridging-diffs` skill. Reimplement it using your harness's native plugin conventions, including the two-tool compiler-backed workflow and the accompanying skill.
+
+For context, Amp plugins are TypeScript modules that register tools through `amp.registerTool(...)`. This plugin also uses the current thread identity to isolate short-lived sessions, Amp's workspace APIs to locate the repository, and Bun to execute Git. Translate those mechanisms into the closest native equivalents offered by your harness. The detailed Amp plugin API is documented at https://ampcode.com/manual/plugin-api.
+
+Preserve the deterministic, source-grounded behavior: the model proposes removals, folds, and local elisions against immutable numbered source lines, while the compiler validates and renders the result without allowing invented code. Preserve the supported Git diff sources, limits, session isolation and expiry, fallback behavior, output formats, and skill guidance. Add concise setup documentation, port the tests, and validate it using your harness's native plugin workflow.
+```
+
 ## Installation
 
 Run:
